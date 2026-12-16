@@ -1,0 +1,22 @@
+Carregador de Inicialização do Windows
+--------------------------------------
+identificador           {current}
+device                  partition=C:
+path                    \Windows\system32\winload.efi
+descrição               Windows 11 (alias, sem GUID)
+locale                  pt-BR
+
+Carregador de Inicialização do Windows
+--------------------------------------
+identificador           {66666666-7777-8888-9999-aaaaaaaaaaaa}
+device                  partition=D:
+path                    \Windows\system32\winload.efi
+descrição               Windows 10 Pessoal
+locale                  pt-BR
+
+Carregador de Inicialização do Windows
+--------------------------------------
+device                  partition=E:
+path                    \Windows\system32\winload.efi
+descrição               Bloco sem identificador
+locale                  pt-BR

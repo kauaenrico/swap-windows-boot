@@ -1,0 +1,36 @@
+Firmware Boot Manager
+---------------------
+identifier              {fwbootmgr}
+displayorder            {aaaaaaaa-0000-0000-0000-000000000001}
+                        {aaaaaaaa-0000-0000-0000-000000000002}
+                        {aaaaaaaa-0000-0000-0000-000000000003}
+                        {aaaaaaaa-0000-0000-0000-000000000004}
+timeout                 1
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {aaaaaaaa-0000-0000-0000-000000000001}
+device                  partition=\Device\HarddiskVolume1
+path                    \EFI\Microsoft\Boot\bootmgfw.efi
+description             Windows Boot Manager
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {aaaaaaaa-0000-0000-0000-000000000002}
+device                  partition=\Device\HarddiskVolume5
+path                    \EFI\Microsoft\Boot\bootmgfw.efi
+description             Windows Boot Manager
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {aaaaaaaa-0000-0000-0000-000000000003}
+device                  partition=\Device\HarddiskVolume9
+path                    \EFI\BOOT\BOOTX64.EFI
+description             UEFI: USB Flash Drive
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {aaaaaaaa-0000-0000-0000-000000000004}
+device                  partition=\Device\HarddiskVolume5
+path                    \EFI\Microsoft\Boot\bootmgfw.efi
+description             Windows Boot Manager

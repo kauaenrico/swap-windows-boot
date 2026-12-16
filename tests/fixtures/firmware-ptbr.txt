@@ -1,0 +1,20 @@
+Gerenciador de Inicialização do Firmware
+----------------------------------------
+identificador           {fwbootmgr}
+displayorder            {aaaaaaaa-0000-0000-0000-000000000001}
+                        {aaaaaaaa-0000-0000-0000-000000000002}
+timeout                 1
+
+Aplicativo de Firmware (101fffff)
+---------------------------------
+identificador           {aaaaaaaa-0000-0000-0000-000000000001}
+device                  partition=\Device\HarddiskVolume1
+path                    \EFI\Microsoft\Boot\bootmgfw.efi
+descrição               Windows Boot Manager
+
+Aplicativo de Firmware (101fffff)
+---------------------------------
+identificador           {aaaaaaaa-0000-0000-0000-000000000002}
+device                  partition=\Device\HarddiskVolume5
+path                    \EFI\Microsoft\Boot\bootmgfw.efi
+descrição               Windows Boot Manager

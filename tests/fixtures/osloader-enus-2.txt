@@ -1,0 +1,27 @@
+Windows Boot Loader
+-------------------
+identifier              {11111111-2222-3333-4444-555555555555}
+device                  partition=C:
+path                    \Windows\system32\winload.efi
+description             Windows 11
+locale                  en-US
+inherit                 {6efb52bf-1766-41db-a6b3-0ee5eff72bd7}
+osdevice                partition=C:
+systemroot              \Windows
+resumeobject            {2b3c4d5e-0000-4000-8000-0123456789ab}
+nx                      OptIn
+bootmenupolicy          Standard
+
+Windows Boot Loader
+-------------------
+identifier              {66666666-7777-8888-9999-aaaaaaaaaaaa}
+device                  partition=D:
+path                    \Windows\system32\winload.efi
+description             Windows 10 Pro
+locale                  en-US
+inherit                 {6efb52bf-1766-41db-a6b3-0ee5eff72bd7}
+osdevice                partition=D:
+systemroot              \Windows
+resumeobject            {3c4d5e6f-0000-4000-8000-0123456789ab}
+nx                      OptIn
+bootmenupolicy          Standard

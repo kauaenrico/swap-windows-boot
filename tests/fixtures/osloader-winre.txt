@@ -1,0 +1,22 @@
+Windows Boot Loader
+-------------------
+identifier              {11111111-2222-3333-4444-555555555555}
+device                  partition=C:
+path                    \Windows\system32\winload.efi
+description             Windows 11
+locale                  en-US
+osdevice                partition=C:
+systemroot              \Windows
+nx                      OptIn
+
+Windows Boot Loader
+-------------------
+identifier              {bbbbbbbb-cccc-dddd-eeee-ffffffffffff}
+device                  ramdisk=[\Device\HarddiskVolume4]\Recovery\WindowsRE\Winre.wim,{7a1b2c3d-0000-4000-8000-0123456789ab}
+path                    \windows\system32\winload.efi
+description             Windows Recovery Environment
+locale                  en-US
+osdevice                ramdisk=[\Device\HarddiskVolume4]\Recovery\WindowsRE\Winre.wim,{7a1b2c3d-0000-4000-8000-0123456789ab}
+systemroot              \windows
+nx                      OptIn
+winpe                   Yes
