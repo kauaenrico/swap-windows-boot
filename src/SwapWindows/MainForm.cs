@@ -14,6 +14,8 @@ namespace SwapWindows
         private readonly CheckBox chkPermanente;
         private readonly Label lblStatus;
         private readonly List<Button> botoes = new List<Button>();
+        private readonly Timer temporizadorReinicio = new Timer { Interval = 20000 };
+        private string nomeEscolhido;
 
         public MainForm(IBcdService servico, BcdState estado, Config config)
         {
@@ -111,6 +113,23 @@ namespace SwapWindows
             painel.Controls.Add(lblStatus);
 
             Controls.Add(painel);
+
+            // Se o PC não reiniciar (p.ex. um aplicativo bloqueou o desligamento), libera a janela de novo.
+            temporizadorReinicio.Tick += AoExpirarEsperaDoReinicio;
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            temporizadorReinicio.Dispose();
+            base.OnFormClosed(e);
+        }
+
+        private void AoExpirarEsperaDoReinicio(object sender, EventArgs e)
+        {
+            temporizadorReinicio.Stop();
+            DefinirOcupado(false);
+            lblStatus.Text = "O PC não reiniciou (a reinicialização pode ter sido cancelada). "
+                + "A escolha \"" + nomeEscolhido + "\" continua definida no BCD.";
         }
 
         private void AoClicarEmEntrada(object sender, EventArgs e)
@@ -154,8 +173,10 @@ namespace SwapWindows
             try
             {
                 servico.RestartInto(entrada, permanente);
+                nomeEscolhido = nome;
                 lblStatus.Text = "Reiniciando...";
                 lblStatus.Visible = true;
+                temporizadorReinicio.Start();
             }
             catch (BcdException ex)
             {

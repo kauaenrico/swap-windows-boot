@@ -86,7 +86,32 @@ namespace SwapWindows
             }
 
             // Só chega aqui se o bcdedit terminou com código 0.
-            ExecutarOuFalhar(Shutdown, "/r /t 0");
+            try
+            {
+                ExecutarOuFalhar(Shutdown, "/r /t 0");
+            }
+            catch (BcdException ex)
+            {
+                // O BCD já foi alterado e o PC não reiniciou: desfaz o "próximo boot" para o usuário
+                // não cair no Windows errado numa reinicialização manual (o permanente só dá para avisar).
+                throw new BcdException(ex.Message + Environment.NewLine + Environment.NewLine + DesfazerAlteracao(entry, permanent));
+            }
+        }
+
+        private string DesfazerAlteracao(BootEntry entry, bool permanent)
+        {
+            if (permanent)
+            {
+                return "Atenção: o Windows padrão já foi alterado para \"" + entry.Nome + "\" (bcdedit /default). "
+                    + "Para voltar, use: bcdedit /default {GUID do Windows anterior}";
+            }
+
+            string alvo = entry.Source == BootEntrySource.Firmware ? "{fwbootmgr}" : "{bootmgr}";
+            ProcessResult r = Tentar(Bcdedit, "/deletevalue " + alvo + " bootsequence");
+            return r != null && r.Success
+                ? "O próximo boot que havia sido definido foi desfeito."
+                : "Atenção: o próximo boot já foi definido para este Windows e não pôde ser desfeito automaticamente. "
+                    + "Para desfazer: bcdedit /deletevalue " + alvo + " bootsequence";
         }
 
         private List<BootEntry> CarregarEntradasDeFirmware(List<BootEntry> jaConhecidas)

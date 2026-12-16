@@ -63,7 +63,9 @@ O SwapWindows só chama dois programas do sistema, `bcdedit.exe` e `shutdown.exe
 
 **`/default` (permanente)** muda o Windows que inicia por padrão. Use a caixa *Definir como padrão (permanente)* quando quiser que a escolha continue valendo nos próximos boots.
 
-Todo comando tem o **código de saída conferido**. Se o `bcdedit` devolver algo diferente de 0, a mensagem dele aparece em uma caixa de diálogo e **o PC não é reiniciado**. O programa também **nunca executa `bcdboot`**: ele não altera partições EFI nem copia arquivos de boot.
+> No modo permanente o programa só muda o padrão (`/default`) e reinicia: com mais de uma entrada no BCD, o menu do gerenciador de boot ainda pode aparecer e **esperar o tempo limite** (`timeout`, 30 s por padrão) antes de iniciar o Windows escolhido, ou iniciar na hora se você apertar Enter. O modo padrão (`/bootsequence`) não mostra o menu.
+
+Todo comando tem o **código de saída conferido**. Se o `bcdedit` devolver algo diferente de 0, a mensagem dele aparece em uma caixa de diálogo e **o PC não é reiniciado**. Se o `bcdedit` funcionar mas o `shutdown` falhar, o "próximo boot" recém-definido é desfeito (`bcdedit /deletevalue {bootmgr} bootsequence`) e a mensagem avisa o resultado; no modo permanente ela avisa que o padrão já foi alterado. Se o PC não reiniciar em 20 segundos (por exemplo, um programa bloqueou o desligamento), a janela é liberada de novo. O programa também **nunca executa `bcdboot`**: ele não altera partições EFI nem copia arquivos de boot.
 
 ### Fallback de firmware ("via firmware")
 

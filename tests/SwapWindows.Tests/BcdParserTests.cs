@@ -198,6 +198,7 @@ namespace SwapWindows.Tests
         [InlineData("{current}", false)]
         [InlineData("{11111111-2222-3333-4444-55555555555}", false)]
         [InlineData("{11111111-2222-3333-4444-555555555555} ", false)]
+        [InlineData("{11111111-2222-3333-4444-555555555555}\n", false)]
         [InlineData("", false)]
         [InlineData(null, false)]
         public void IsValidGuid(string valor, bool esperado)

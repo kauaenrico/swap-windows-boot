@@ -35,7 +35,7 @@ namespace SwapWindows
         private static readonly Regex ValorVerdadeiro = new Regex(@"^(yes|sim|ja|oui|si|sí|true|1)$", Opcoes);
 
         private static readonly Regex PadraoGuid =
-            new Regex(@"^\{[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\}$", Opcoes);
+            new Regex(@"^\{[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\}\z", Opcoes);
 
         /// <summary>Verdadeiro se <paramref name="valor"/> é um GUID com chaves (aliases como {current} não são).</summary>
         public static bool IsValidGuid(string valor)
