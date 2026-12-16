@@ -1,0 +1,109 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      sha256: ${{ steps.hash.outputs.sha256 }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Definir versão (tag vX.Y.Z ou 1.0.0)
+        id: version
+        shell: pwsh
+        run: |
+          $versao = '1.0.0'
+          if ($env:GITHUB_REF -like 'refs/tags/v*') { $versao = $env:GITHUB_REF_NAME.Substring(1) }
+          "version=$versao" >> $env:GITHUB_OUTPUT
+          Write-Host "Versão: $versao"
+
+      - name: Restore
+        run: dotnet restore SwapWindows.sln
+
+      - name: Build (Release)
+        run: dotnet build SwapWindows.sln -c Release --no-restore -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Testes
+        run: dotnet test SwapWindows.sln -c Release --no-build --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+
+      - name: Enviar resultados dos testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/*.trx
+          if-no-files-found: ignore
+
+      - name: Conferir o SwapWindows.exe e calcular SHA256
+        id: hash
+        shell: pwsh
+        run: |
+          $exe = 'src/SwapWindows/bin/Release/net48/SwapWindows.exe'
+          if (-not (Test-Path $exe)) { throw "SwapWindows.exe não foi gerado em $exe" }
+          Get-ChildItem (Split-Path $exe) | Select-Object Name, Length | Format-Table | Out-String | Write-Host
+          $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "sha256=$sha" >> $env:GITHUB_OUTPUT
+          Write-Host "SHA256: $sha"
+
+      - name: Publicar SwapWindows.exe como artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SwapWindows
+          path: src/SwapWindows/bin/Release/net48/SwapWindows.exe
+          if-no-files-found: error
+
+  release:
+    # Só em tags v*: cria a Release com o exe anexado e o SHA256 no corpo.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Baixar o exe
+        uses: actions/download-artifact@v4
+        with:
+          name: SwapWindows
+
+      - name: Conferir hash e criar a Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          SHA_BUILD: ${{ needs.build.outputs.sha256 }}
+        run: |
+          SHA_LOCAL=$(sha256sum SwapWindows.exe | cut -d' ' -f1)
+          if [ "$SHA_LOCAL" != "$SHA_BUILD" ]; then
+            echo "SHA256 divergente entre build e release" >&2
+            exit 1
+          fi
+          cat > notes.md <<EOF
+          Utilitário para alternar entre dois Windows (dual boot) reiniciando direto no escolhido.
+
+          **SHA256 de SwapWindows.exe**
+
+          \`${SHA_LOCAL}\`
+
+          O exe não é assinado: o SmartScreen pode avisar ("Mais informações" > "Executar assim mesmo").
+          Veja o README para o passo a passo e a lista do que precisa ser validado no hardware.
+          EOF
+          gh release create "$TAG" SwapWindows.exe --repo "${{ github.repository }}" --title "SwapWindows $TAG" --notes-file notes.md
