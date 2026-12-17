@@ -120,6 +120,116 @@ namespace SwapWindows.Tests
         {
             Assert.Null(Config.Empty.GetAlias(IdA));
         }
+
+        [Fact]
+        public void SetAlias_DefineEViraJsonLegivelPeloParse()
+        {
+            Config c = Config.Empty;
+            c.SetAlias(IdA, "  Windows Trabalho  ");
+            c.SetAlias("66666666-7777-8888-9999-AAAAAAAAAAAA", "Windows Pessoal");
+
+            Config lido = Config.Parse(c.ToJson());
+
+            Assert.Equal("Windows Trabalho", lido.GetAlias(IdA));
+            Assert.Equal("Windows Pessoal", lido.GetAlias("{66666666-7777-8888-9999-aaaaaaaaaaaa}"));
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("   ")]
+        [InlineData(null)]
+        public void SetAlias_VazioRemoveOApelido(string vazio)
+        {
+            Config c = Config.Empty;
+            c.SetAlias(IdA, "Algum nome");
+
+            c.SetAlias(IdA, vazio);
+
+            Assert.Null(c.GetAlias(IdA));
+            Assert.Null(Config.Parse(c.ToJson()).GetAlias(IdA));
+        }
+
+        [Fact]
+        public void CopyFrom_SubstituiOsApelidos()
+        {
+            Config destino = Config.Empty;
+            destino.SetAlias(IdA, "Antigo");
+            Config origem = Config.Empty;
+            origem.SetAlias("{66666666-7777-8888-9999-aaaaaaaaaaaa}", "Novo");
+
+            destino.CopyFrom(origem);
+
+            Assert.Null(destino.GetAlias(IdA));
+            Assert.Equal("Novo", destino.GetAlias("{66666666-7777-8888-9999-aaaaaaaaaaaa}"));
+        }
+
+        [Fact]
+        public void SetAlias_IdInvalido_NaoFazNada()
+        {
+            Config c = Config.Empty;
+
+            c.SetAlias(null, "x");
+            c.SetAlias("", "x");
+
+            Assert.DoesNotContain("x", c.ToJson().Replace("aliases", string.Empty));
+        }
+
+        [Fact]
+        public void ToJson_SemApelidos_EhJsonValidoEVazio()
+        {
+            Config lido = Config.Parse(Config.Empty.ToJson());
+
+            Assert.Null(lido.GetAlias(IdA));
+        }
+
+        [Fact]
+        public void Save_EmDisco_PreservaAcentosEAspas()
+        {
+            string arquivo = Path.Combine(Path.GetTempPath(), "swapwindows-" + Guid.NewGuid().ToString("N") + ".json");
+            try
+            {
+                Config c = Config.Empty;
+                c.SetAlias(IdA, "Windows \"Educação\" & Cia <1>");
+                c.Save(arquivo);
+
+                Assert.Equal("Windows \"Educação\" & Cia <1>", Config.Load(arquivo).GetAlias(IdA));
+            }
+            finally
+            {
+                File.Delete(arquivo);
+            }
+        }
+
+        [Fact]
+        public void Save_SemApelidosESemArquivo_NaoCriaNada()
+        {
+            string arquivo = Path.Combine(Path.GetTempPath(), "swapwindows-" + Guid.NewGuid().ToString("N") + ".json");
+
+            Config.Empty.Save(arquivo);
+
+            Assert.False(File.Exists(arquivo));
+        }
+
+        [Fact]
+        public void Save_RemoverTodosOsApelidos_ReescreveOArquivoExistente()
+        {
+            string arquivo = Path.Combine(Path.GetTempPath(), "swapwindows-" + Guid.NewGuid().ToString("N") + ".json");
+            try
+            {
+                Config c = Config.Empty;
+                c.SetAlias(IdA, "Nome");
+                c.Save(arquivo);
+
+                c.SetAlias(IdA, string.Empty);
+                c.Save(arquivo);
+
+                Assert.Null(Config.Load(arquivo).GetAlias(IdA));
+            }
+            finally
+            {
+                File.Delete(arquivo);
+            }
+        }
     }
 
     public class EntryNamingTests
@@ -177,6 +287,19 @@ namespace SwapWindows.Tests
             IReadOnlyList<string> nomes = EntryNaming.ResolveNames(entradas, Config.Empty);
 
             Assert.Equal(new[] { "Windows 11 [11111111]", "windows 11 [66666666]" }, nomes.ToArray());
+        }
+    }
+
+    public class ShortIdTests
+    {
+        [Theory]
+        [InlineData("{11111111-2222-3333-4444-555555555555}", "11111111")]
+        [InlineData("11111111-2222", "11111111")]
+        [InlineData("{abc}", "abc")]
+        [InlineData(null, "")]
+        public void ShortId(string id, string esperado)
+        {
+            Assert.Equal(esperado, EntryNaming.ShortId(id));
         }
     }
 

@@ -26,7 +26,7 @@ namespace SwapWindows
             {
                 string nome = bases[i];
                 bool repetido = bases.Count(b => string.Equals(b, nome, StringComparison.OrdinalIgnoreCase)) > 1;
-                nomes.Add(repetido ? nome + " [" + IdCurto(entries[i].Id) + "]" : nome);
+                nomes.Add(repetido ? nome + " [" + ShortId(entries[i].Id) + "]" : nome);
             }
 
             return nomes;
@@ -39,7 +39,8 @@ namespace SwapWindows
             return entry.Source == BootEntrySource.Firmware ? nome + SufixoFirmware : nome;
         }
 
-        private static string IdCurto(string id)
+        /// <summary>Primeiros 8 caracteres do GUID, sem chaves.</summary>
+        public static string ShortId(string id)
         {
             string limpo = (id ?? string.Empty).Trim('{', '}');
             return limpo.Length > 8 ? limpo.Substring(0, 8) : limpo;

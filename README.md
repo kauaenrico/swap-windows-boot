@@ -8,7 +8,7 @@ O mesmo `SwapWindows.exe` roda dentro de qualquer um dos Windows e funciona nos 
 ┌──────────────────────────────────────────┐
 │ SwapWindows                          ─ ✕ │
 ├──────────────────────────────────────────┤
-│  Reiniciar e iniciar em:                 │
+│  Reiniciar e iniciar em:              ⚙  │  ← engrenagem: configurações
 │                                          │
 │  ┌────────────────────────────────────┐  │
 │  │ Windows 11 Trabalho (atual)        │  │  ← desabilitado (você está nele)
@@ -33,9 +33,19 @@ Ao clicar, aparece a confirmação *"Reiniciar agora e iniciar em: Windows 10 Pe
 
 Requisitos: Windows 10 ou 11 com o .NET Framework 4.8 (já vem instalado; nada para instalar). O exe não faz nenhuma conexão de rede.
 
-### Apelidos opcionais (`config.json`)
+### Configurações (engrenagem ⚙)
 
-Para trocar o nome mostrado em cada botão, crie um `config.json` **ao lado do exe** (há um modelo em [`config.example.json`](config.example.json)):
+O botão de engrenagem, no canto superior direito da janela, abre as configurações:
+
+- **Nomes dos botões**: digite um apelido para cada Windows (em branco = usa o nome do BCD). Ao clicar em **Salvar**, os apelidos são gravados no `config.json` ao lado do exe.
+- **Redescobrir Windows**: roda a descoberta de novo (`bcdedit`), sem fechar o programa. Útil depois de rodar `bcdboot` para unificar as entradas, ou de renomear/instalar um Windows.
+- **Restaurar nomes originais**: limpa os apelidos para voltar aos nomes do BCD (confirme com **Salvar**).
+
+Se a pasta do exe não permitir gravar (por exemplo, um local protegido), o programa avisa e os nomes valem só até fechá-lo.
+
+### Apelidos manuais (`config.json`)
+
+Você também pode criar/editar o `config.json` **ao lado do exe** na mão (há um modelo em [`config.example.json`](config.example.json)):
 
 ```json
 {
@@ -143,7 +153,7 @@ Nada disso pôde ser exercitado sem um dual boot real. **Valide no notebook com 
 - [ ] A caixa *permanente* (`bcdedit /default`) realmente muda o padrão.
 - [ ] O funcionamento nos **dois sentidos** (do Windows A para o B e do B para o A).
 - [ ] O **fallback de firmware** (entradas "(via firmware)", `bcdedit /set "{fwbootmgr}" bootsequence`), incluindo a heurística que descarta a entrada do Windows atual.
-- [ ] Aparência da janela (DPI, escala 125%/150%, vários monitores), SmartScreen e, se usar, BitLocker.
+- [ ] Aparência da janela (alinhamento, DPI, escala 125%/150%, vários monitores), a **engrenagem** (renomear, salvar, redescobrir, restaurar nomes), SmartScreen e, se usar, BitLocker.
 
 > Este código foi escrito e revisado por análise estática, sem compilador local: o **primeiro build real é o do CI**. Se o workflow falhar, o log da aba *Actions* mostra o motivo.
 
@@ -175,7 +185,8 @@ src/SwapWindows/          aplicativo (net48, WinForms)
   BcdParser.cs            interpreta a saída do bcdedit (pura, sem UI nem processos)
   BcdService.cs           roda o bcdedit/shutdown atrás de IProcessRunner
   ProcessRunner.cs        executa processos (codepage OEM, sem janela)
-  Config.cs, EntryNaming.cs, MainForm.cs, Program.cs, app.manifest
+  Config.cs, EntryNaming.cs, Program.cs, app.manifest
+  MainForm.cs, SettingsForm.cs  janela principal e configurações (engrenagem)
 tests/SwapWindows.Tests/  testes xUnit
 tests/fixtures/           saídas de exemplo do bcdedit (.txt)
 tools/New-Icon.ps1        gera assets/swapwindows.ico
